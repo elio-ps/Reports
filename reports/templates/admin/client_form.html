@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% if client %}
+    {% set page_title = "Edit client" %}
+    {% set action = url_for('edit_client', id=client.id) %}
+{% else %}
+    {% set page_title = "New client" %}
+    {% set action = url_for('new_client') %}
+{% endif %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<h1>{{ page_title }}</h1>
+
+<form method="post" action="{{ action }}" class="report-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="field">
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" value="{{ name }}"
+               minlength="{{ limits.CLIENT_NAME_MIN }}" maxlength="{{ limits.CLIENT_NAME_MAX }}" required>
+        {% if errors.name %}<p class="error">{{ errors.name }}</p>{% endif %}
+    </div>
+
+    <button type="submit">{% if client %}Save changes{% else %}Create{% endif %}</button>
+</form>
+
+<p><a href="{{ url_for('clients') }}">Cancel</a></p>
+{% endblock %}

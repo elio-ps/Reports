@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Accounts{% endblock %}
+
+{% block content %}
+<h1>Accounts</h1>
+
+<p>Accounts are created on the server with <code>flask --app app create-user</code>.</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Client</th>
+            <th>State</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for user in users %}
+        <tr>
+            <td>{{ user.name }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.role }}</td>
+            <td>{{ user.client.name if user.client else "-" }}</td>
+            <td>{{ "Active" if user.is_active else "Disabled" }}</td>
+            <td>
+                <div class="actions">
+                <a href="{{ url_for('edit_user', id=user.id) }}">Edit</a>
+                {% if user.id != current_user.id %}
+                <form method="post" action="{{ url_for('toggle_user', id=user.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" {% if user.is_active %}class="danger"{% endif %}>
+                        {{ "Disable" if user.is_active else "Enable" }}
+                    </button>
+                </form>
+                {% endif %}
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

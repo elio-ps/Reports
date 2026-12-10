@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>{% block title %}Home{% endblock %} - Cyber Reports</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='styles/index.css') }}">
+        {% block head %}{% endblock %}
+    </head>
+    <body>
+        <nav>
+            <ul>
+                <li><a href="{{ url_for('home') }}" {% if request.endpoint == 'home' %}class="active"{% endif %}>Home</a></li>
+                {% if current_user.is_authenticated %}
+                <li><a href="{{ url_for('reports') }}" {% if request.endpoint in ('reports', 'report', 'edit_report') %}class="active"{% endif %}>Reports</a></li>
+                <li><a href="{{ url_for('new_report') }}" {% if request.endpoint == 'new_report' %}class="active"{% endif %}>New report</a></li>
+                <li><a href="{{ url_for('types') }}" {% if request.endpoint in ('types', 'new_type', 'edit_type') %}class="active"{% endif %}>Types</a></li>
+                <li><a href="{{ url_for('map') }}" {% if request.endpoint == 'map' %}class="active"{% endif %}>Map</a></li>
+                {% if current_user.is_admin %}
+                <li class="nav-title">Administration</li>
+                <li><a href="{{ url_for('clients') }}" {% if request.endpoint in ('clients', 'new_client', 'edit_client') %}class="active"{% endif %}>Clients</a></li>
+                <li><a href="{{ url_for('users') }}" {% if request.endpoint in ('users', 'edit_user') %}class="active"{% endif %}>Accounts</a></li>
+                {% endif %}
+                {% else %}
+                <li><a href="{{ url_for('login') }}" {% if request.endpoint == 'login' %}class="active"{% endif %}>Log in</a></li>
+                {% endif %}
+            </ul>
+
+            {% if current_user.is_authenticated %}
+            <div class="account">
+                <p><strong>{{ current_user.name }}</strong></p>
+                <p>{{ current_user.role }}{% if current_user.client %} · {{ current_user.client.name }}{% endif %}</p>
+                <form method="post" action="{{ url_for('logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit">Log out</button>
+                </form>
+            </div>
+            {% endif %}
+        </nav>
+
+        <main>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+            <p class="flash {{ category }}">{{ message }}</p>
+            {% endfor %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+
+        {% block scripts %}{% endblock %}
+    </body>
+</html>

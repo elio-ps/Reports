@@ -5,8 +5,12 @@
 {% block content %}
 <h1>Cyber Reporting Platform</h1>
 <p>Centralize and track cybersecurity incident reports.</p>
+{% if current_user.is_authenticated %}
 <p>
     <a href="{{ url_for('reports') }}">View reports</a> ·
     <a href="{{ url_for('new_report') }}">New report</a>
 </p>
+{% else %}
+<p><a href="{{ url_for('login') }}">Log in</a> to access your reports.</p>
+{% endif %}
 {% endblock %}

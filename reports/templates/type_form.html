@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% if report_type %}
+    {% set page_title = "Edit type" %}
+    {% set action = url_for('edit_type', id=report_type.id) %}
+{% else %}
+    {% set page_title = "New type" %}
+    {% set action = url_for('new_type') %}
+{% endif %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<h1>{{ page_title }}</h1>
+
+<form method="post" action="{{ action }}" class="report-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="field">
+        <label for="label">Label</label>
+        <input type="text" id="label" name="label" value="{{ label }}"
+               minlength="{{ limits.TYPE_LABEL_MIN }}" maxlength="{{ limits.TYPE_LABEL_MAX }}" required>
+        {% if errors.label %}<p class="error">{{ errors.label }}</p>{% endif %}
+    </div>
+
+    <button type="submit">{% if report_type %}Save changes{% else %}Create{% endif %}</button>
+</form>
+
+<p><a href="{{ url_for('types') }}">Cancel</a></p>
+{% endblock %}

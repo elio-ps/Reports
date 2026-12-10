@@ -1,11 +1,21 @@
 {% extends "base.html" %}
 
-{% block title %}New report{% endblock %}
+{% if report %}
+    {% set page_title = "Edit report" %}
+    {% set action = url_for('edit_report', id=report.id) %}
+    {% set back = url_for('report', id=report.id) %}
+{% else %}
+    {% set page_title = "New report" %}
+    {% set action = url_for('new_report') %}
+    {% set back = url_for('reports') %}
+{% endif %}
+
+{% block title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-<h1>New report</h1>
+<h1>{{ page_title }}</h1>
 
-<form method="post" action="{{ url_for('new_report') }}" class="report-form">
+<form method="post" action="{{ action }}" class="report-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {% if errors.form %}<p class="error">{{ errors.form }}</p>{% endif %}
 
@@ -23,12 +33,23 @@
         {% if errors.description %}<p class="error">{{ errors.description }}</p>{% endif %}
     </div>
 
+    <div class="field">
+        <label for="type_id">Type</label>
+        <select id="type_id" name="type_id">
+            <option value="">No type</option>
+            {% for type in types %}
+            <option value="{{ type.id }}" {% if values.type_id == type.id|string %}selected{% endif %}>{{ type.label }}</option>
+            {% endfor %}
+        </select>
+        {% if errors.type_id %}<p class="error">{{ errors.type_id }}</p>{% endif %}
+    </div>
+
     <label class="toggle" id="preview-toggle" hidden>
         <input type="checkbox" id="preview-checkbox">
         Show preview
     </label>
 
-    <button type="submit">Submit</button>
+    <button type="submit">{% if report %}Save changes{% else %}Submit{% endif %}</button>
 </form>
 
 <section class="preview" id="preview" hidden>
@@ -37,7 +58,7 @@
     <p id="preview-description"></p>
 </section>
 
-<p><a href="{{ url_for('reports') }}">Back to list</a></p>
+<p><a href="{{ back }}">Cancel</a></p>
 {% endblock %}
 
 {% block scripts %}

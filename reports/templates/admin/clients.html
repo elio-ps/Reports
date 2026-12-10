@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Clients{% endblock %}
+
+{% block content %}
+<h1>Clients</h1>
+
+<p><a href="{{ url_for('new_client') }}">New client</a></p>
+
+{% if clients %}
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Accounts</th>
+            <th>Reports</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for client in clients %}
+        <tr>
+            <td>{{ client.name }}</td>
+            <td>{{ client.users|length }}</td>
+            <td>{{ client.reports|length }}</td>
+            <td>
+                <div class="actions">
+                <a href="{{ url_for('edit_client', id=client.id) }}">Edit</a>
+                <form method="post" action="{{ url_for('delete_client', id=client.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="danger">Delete</button>
+                </form>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No clients yet.</p>
+{% endif %}
+{% endblock %}

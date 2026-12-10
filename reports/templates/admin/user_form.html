@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Edit account{% endblock %}
+
+{% block content %}
+<h1>Edit account: {{ user.name }}</h1>
+<p>{{ user.email }}</p>
+
+<form method="post" action="{{ url_for('edit_user', id=user.id) }}" class="report-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="field">
+        <label for="role">Role</label>
+        <select id="role" name="role">
+            {% for role in roles %}
+            <option value="{{ role }}" {% if values.role == role %}selected{% endif %}>{{ role }}</option>
+            {% endfor %}
+        </select>
+        {% if errors.role %}<p class="error">{{ errors.role }}</p>{% endif %}
+    </div>
+
+    <div class="field">
+        <label for="client_id">Client</label>
+        <select id="client_id" name="client_id">
+            <option value="">No client (admins only)</option>
+            {% for client in clients %}
+            <option value="{{ client.id }}" {% if values.client_id == client.id|string %}selected{% endif %}>{{ client.name }}</option>
+            {% endfor %}
+        </select>
+        {% if errors.client_id %}<p class="error">{{ errors.client_id }}</p>{% endif %}
+    </div>
+
+    <button type="submit">Save changes</button>
+</form>
+
+<p><a href="{{ url_for('users') }}">Cancel</a></p>
+{% endblock %}

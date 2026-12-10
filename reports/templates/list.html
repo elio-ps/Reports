@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+<h1>Reports</h1>
+
+<p><a href="{{ url_for('new_report') }}">New report</a></p>
+
+<form method="get" action="{{ url_for('reports') }}" class="filter">
+    <label for="type">Type</label>
+    <select id="type" name="type">
+        <option value="">All types</option>
+        <option value="none" {% if selected == "none" %}selected{% endif %}>No type</option>
+        {% for type in types %}
+        <option value="{{ type.id }}" {% if selected == type.id|string %}selected{% endif %}>{{ type.label }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit">Filter</button>
+</form>
+
+{% if reports %}
+<table>
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Type</th>
+            {% if current_user.is_admin %}<th>Client</th>{% endif %}
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for report in reports %}
+        <tr>
+            <td><a href="{{ url_for('report', id=report.id) }}">{{ report.title }}</a></td>
+            <td>{{ report.type.label if report.type else "-" }}</td>
+            {% if current_user.is_admin %}<td>{{ report.client.name }}</td>{% endif %}
+            <td>{{ report.status }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+{% if selected %}
+<p>No report matches this filter. <a href="{{ url_for('reports') }}">Show all reports</a></p>
+{% else %}
+<p>No reports yet.</p>
+{% endif %}
+{% endif %}
+
+<p><a href="{{ url_for('home') }}">Back to home</a></p>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Report types{% endblock %}
+
+{% block content %}
+<h1>Report types</h1>
+
+{% if current_user.is_admin %}
+<p><a href="{{ url_for('new_type') }}">New type</a></p>
+{% endif %}
+
+{% if types %}
+<table>
+    <thead>
+        <tr>
+            <th>Label</th>
+            {% if current_user.is_admin %}<th>Reports</th>{% endif %}
+            {% if current_user.is_admin %}<th>Actions</th>{% endif %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for type in types %}
+        <tr>
+            <td>{{ type.label }}</td>
+            {% if current_user.is_admin %}<td>{{ type.reports|length }}</td>{% endif %}
+            {% if current_user.is_admin %}
+            <td>
+                <div class="actions">
+                <a href="{{ url_for('edit_type', id=type.id) }}">Edit</a>
+                <form method="post" action="{{ url_for('delete_type', id=type.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="danger">Delete</button>
+                </form>
+                </div>
+            </td>
+            {% endif %}
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No report types yet.</p>
+{% endif %}
+{% endblock %}
